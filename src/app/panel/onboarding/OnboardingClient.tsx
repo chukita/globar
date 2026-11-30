@@ -182,7 +182,7 @@ export function WelcomeModal({ links, comisionTotal, onGo, onVideo, going }: {
           <span className="wm-eyebrow">Bienvenido a glob.ar</span>
           <h2 id="wm-title" className="wm-title">Estos son tus links de reventa</h2>
           <p className="wm-sub">
-            Publicá los productos en tus redes o estados. Si alguien se suscribe con tu link, tenés
+            Publicá los productos en tus redes o estados. Ofrecelo a conocidos. Si alguien se suscribe con tu link, tenés
           </p>
           <div className="wm-prize">
             <span className="wm-amount">{comisionTotal}</span>
