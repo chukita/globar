@@ -20,7 +20,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   // Encadenado: cuenta desactivada → falta fecha de nacimiento o el check de
   // "puedo facturar" (confirmar-facturacion) → onboarding general de glob.ar
-  // no aprobado (onboarding: video + quiz). La capacitación de cada producto
+  // pendiente (onboarding: modal de bienvenida con los links, desde donde se
+  // puede ver el video + quiz o entrar directo al panel). La capacitación de cada producto
   // (agendaonline, NuMe) NO bloquea nada desde oct. 2026: aprobado el
   // onboarding, el revendedor ya comparte los links de todos los productos, y
   // esos videos/quizzes quedan opcionales en /panel/capacitacion. El resto de los datos

@@ -51,13 +51,26 @@ test.describe("Acceso y permisos", () => {
     await expect(page).toHaveURL(/\/panel\/cuenta-desactivada$/);
   });
 
-  test("sin aprobar el onboarding de glob.ar, el panel lleva al video y al quiz", async ({ page }) => {
+  test("sin pasar por la bienvenida de glob.ar, el panel lleva al onboarding", async ({ page }) => {
     const rev = await crearRevendedor({ onboarding: false });
     await loginRevendedor(page, rev.email, rev.password);
     // Esperar a que el login termine (sale de /login) antes de navegar.
     await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
     await page.goto("/panel/comisiones");
     await expect(page).toHaveURL(/\/panel\/onboarding$/);
+  });
+
+  test("desde el modal de bienvenida se puede ir directo al panel, sin video ni quiz", async ({ page }) => {
+    const rev = await crearRevendedor({ onboarding: false });
+    await loginRevendedor(page, rev.email, rev.password);
+    await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
+    await page.goto("/panel/onboarding");
+    const modal = page.getByRole("dialog", { name: "Estos son tus links de reventa" });
+    await expect(modal.getByText(`?vendedor=${rev.codigo}`, { exact: false }).first()).toBeVisible();
+    await modal.getByRole("button", { name: "Ir al panel de control" }).click();
+    await expect(page).not.toHaveURL(/\/panel\/onboarding/, { timeout: 30_000 });
+    await page.goto("/panel/comisiones");
+    await expect(page).toHaveURL(/\/panel\/comisiones$/);
   });
 
   test("con el onboarding aprobado y sin capacitaciones de productos, ya ve sus links", async ({ page }) => {

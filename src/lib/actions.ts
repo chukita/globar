@@ -122,6 +122,16 @@ export async function completarOnboardingGlobalAction(respuestas: Record<string,
   return { ok: true };
 }
 
+/** "Ir al panel" desde el modal de bienvenida: destraba el panel sin pasar por el video + quiz. */
+export async function omitirOnboardingGlobalAction(): Promise<void> {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error("No autorizado");
+
+  await db.update(revendedores).set({ onboardingCompletedAt: new Date() }).where(eq(revendedores.userId, session.user.id));
+  revalidatePath("/panel");
+  revalidatePath("/panel/capacitacion");
+}
+
 export async function toggleHabilitacionAction(revendedorId: string, productoId: string, habilitar: boolean) {
   await requireSuperadmin();
   if (habilitar) {

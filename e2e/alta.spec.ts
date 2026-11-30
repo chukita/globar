@@ -61,8 +61,11 @@ test("un revendedor se registra por email, aprueba el onboarding de glob.ar y ya
   await page.getByPlaceholder("123456").fill("246810");
   await page.getByRole("button", { name: "Confirmar" }).click();
 
-  // Único paso obligatorio: el onboarding de glob.ar (video + quiz).
+  // Onboarding de glob.ar (video + quiz).
   await expect(page).toHaveURL(/\/panel\/onboarding/, { timeout: 30_000 });
+  // Lo recibe el modal con sus links de reventa; desde ahí elige ver el video.
+  await expect(page.getByRole("dialog", { name: "Estos son tus links de reventa" })).toBeVisible();
+  await page.getByRole("button", { name: "Ver el video de bienvenida" }).click();
   // El Chromium de Playwright no reproduce mp4: se simula que el video terminó.
   await page.locator("video").evaluate((v) => v.dispatchEvent(new Event("ended")));
   await page.getByRole("button", { name: "Continuar a la evaluación" }).click();
