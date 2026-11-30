@@ -225,7 +225,7 @@ export function emailBienvenida(nombre: string | undefined, links: LinksRevended
       ${linksHtml(links)}
       <p>Cuando alguien se registra con tu link y se suscribe a un plan pago, ganás ${comisionTexto(comision.monto, comision.meses)}.</p>
       <p style="margin-top:16px;"><strong>Para cobrar</strong>, completá tus datos personales y de cobro (DNI, provincia, localidad, teléfono, CBU o alias, titular de la cuenta y CUIT/CUIL) en <strong>Perfil → Datos de cobro</strong>. No hacen falta para arrancar, pero sí para entrar en la liquidación mensual.</p>
-      <p>La primera vez que entres a tu panel vas a ver un <strong>video corto sobre cómo funciona glob.ar</strong> con unas preguntas — es el único paso obligatorio. Las capacitaciones de cada producto (en la sección <strong>Capacitación</strong>) son opcionales, pero te ayudan a vender más.</p>
+      <p>La primera vez que entres a tu panel vas a ver un <strong>video corto sobre cómo funciona glob.ar</strong> con unas preguntas — podés verlo en ese momento o entrar directo al panel. Las capacitaciones de cada producto (en la sección <strong>Capacitación</strong>) son opcionales, pero te ayudan a vender más.</p>
       ${ctaButton("Ir a mi panel", "/panel/productos")}
       <p style="font-size:13px; color:#5B6577;">Cualquier duda, escribinos a <strong>hola@glob.ar</strong>.</p>
     `),
@@ -241,6 +241,21 @@ export function emailAumentoComision(nombre: string | undefined, links: LinksRev
       <p>Además, ya no hace falta aprobar ninguna capacitación para vender: <strong>todos los productos están habilitados</strong> en tu cuenta. Estos son tus links personales para compartir:</p>
       ${linksHtml(links)}
       ${ctaButton("Ir a mis productos", "/panel/productos")}
+      <p style="font-size:13px; color:#5B6577;">Cualquier duda, escribinos a <strong>hola@glob.ar</strong>.</p>
+    `),
+  };
+}
+
+/** Mismo mensaje que el modal de bienvenida de /panel/onboarding, para mandarlo por mail. */
+export function emailLinksReventa(nombre: string | undefined, links: LinksRevendedor, comision: { monto: number; meses: number }) {
+  const saludo = nombre ? `¡Hola ${nombre}!` : "¡Hola!";
+  return {
+    subject: "Tus links de reventa de glob.ar",
+    html: wrapHtml("Estos son tus links de reventa", `
+      <p>${saludo} Publicá los productos en tus redes o estados. Ofrecelo a conocidos. Si alguien se suscribe con tu link, tenés</p>
+      <p style="margin:6px 0 16px;"><span style="font-size:34px; font-weight:800; color:#0E6BA8; letter-spacing:-0.02em;">${fmtARS(comision.monto * comision.meses)}</span> <strong>de comisión por cada venta</strong></p>
+      ${linksHtml(links)}
+      ${ctaButton("Ir al panel de control", "/panel/productos")}
       <p style="font-size:13px; color:#5B6577;">Cualquier duda, escribinos a <strong>hola@glob.ar</strong>.</p>
     `),
   };
