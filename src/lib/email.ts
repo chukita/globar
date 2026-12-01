@@ -246,18 +246,80 @@ export function emailAumentoComision(nombre: string | undefined, links: LinksRev
   };
 }
 
-/** Mismo mensaje que el modal de bienvenida de /panel/onboarding, para mandarlo por mail. */
+/** A quién ofrecerle cada producto en el mail de links de reventa; un producto sin entrada usa el texto genérico. */
+const OFERTA_POR_PRODUCTO: Record<string, { pregunta: string; oferta: string; imagen: string; alt: string }> = {
+  agendaonline: {
+    pregunta: "¿Conocés alguna peluquería, estética o barbería?",
+    oferta: "Ofrecele <strong>agendaonline</strong> con tu link de vendedor",
+    imagen: "https://agendaonline.com.ar/og-image.png",
+    alt: "Agenda online — Reservá tu turno",
+  },
+  nume: {
+    pregunta: "¿Conocés algún local de comida?",
+    oferta: "Ofrecele <strong>nume.com.ar</strong> con tu link de vendedor",
+    imagen: "https://nume.com.ar/og-image.png",
+    alt: "NuMe — Menú QR, pedidos y reservas",
+  },
+};
+
+/**
+ * Mail masivo con los links de reventa, con la estética del modal de bienvenida
+ * de /panel/onboarding. Maquetado con tablas y estilos inline (sin wrapHtml)
+ * porque los clientes de mail no soportan el CSS del modal.
+ */
 export function emailLinksReventa(nombre: string | undefined, links: LinksRevendedor, comision: { monto: number; meses: number }) {
-  const saludo = nombre ? `¡Hola ${nombre}!` : "¡Hola!";
+  const total = fmtARS(comision.monto * comision.meses);
+  const fuente = "font-family:'Figtree','Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;";
+
+  const tarjetas = links.productos.map((p) => {
+    const o = OFERTA_POR_PRODUCTO[p.nombre.toLowerCase()];
+    const pregunta = o?.pregunta ?? `¿Conocés a alguien que necesite ${p.nombre}?`;
+    const oferta = o?.oferta ?? `Ofrecele <strong>${p.nombre}</strong> con tu link de vendedor`;
+    const imagen = o
+      ? `<a href="${p.url}"><img src="${o.imagen}" alt="${o.alt}" width="496" style="display:block; width:100%; max-width:496px; height:auto; border:0; border-radius:14px;"></a>`
+      : "";
+    return `
+      <tr><td style="padding:0 20px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F6FA; border:1px solid #E4E6F2; border-radius:18px;">
+          <tr><td style="padding:22px 20px 20px; ${fuente}">
+            <div style="font-size:21px; line-height:1.25; font-weight:800; color:#132A6E;">${pregunta}</div>
+            <div style="font-size:15px; line-height:1.5; color:#5B6577; margin:6px 0 14px;">${oferta}</div>
+            ${imagen}
+            <div style="margin-top:14px; background:#ffffff; border:1px dashed #B3A6E2; border-radius:12px; padding:12px 14px; text-align:center;">
+              <a href="${p.url}" style="font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:#1E3AA8; text-decoration:none; word-break:break-all;">${p.url}</a>
+            </div>
+          </td></tr>
+        </table>
+      </td></tr>`;
+  }).join("");
+
   return {
-    subject: "Tus links de reventa de glob.ar",
-    html: wrapHtml("Estos son tus links de reventa", `
-      <p>${saludo} Publicá los productos en tus redes o estados. Ofrecelo a conocidos. Si alguien se suscribe con tu link, tenés</p>
-      <p style="margin:6px 0 16px;"><span style="font-size:34px; font-weight:800; color:#0E6BA8; letter-spacing:-0.02em;">${fmtARS(comision.monto * comision.meses)}</span> <strong>de comisión por cada venta</strong></p>
-      ${linksHtml(links)}
-      ${ctaButton("Ir al panel de control", "/panel/productos")}
-      <p style="font-size:13px; color:#5B6577;">Cualquier duda, escribinos a <strong>hola@glob.ar</strong>.</p>
-    `),
+    subject: `¿Conocés una peluquería o un local de comida? Ganá ${total}`,
+    html: `
+    <div style="background:#EEF0F8; padding:24px 12px;">
+      <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px; margin:0 auto; background:#ffffff; border-radius:28px; overflow:hidden;">
+        <tr><td style="background:#1E3AA8; padding:30px 28px 30px; ${fuente}">
+          <div style="font-weight:800; font-size:20px; color:#ffffff;">glob<span style="color:#B3A6E2;">.ar</span></div>
+          <div style="margin-top:20px;"><span style="display:inline-block; border:1px solid #8E86C9; border-radius:999px; padding:5px 12px; font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace; font-size:11px; letter-spacing:1.5px; color:#E7CFE0;">TUS LINKS DE REVENTA</span></div>
+          <div style="margin-top:14px; font-size:28px; line-height:1.15; font-weight:800; color:#ffffff;">${nombre ? `¡Hola ${nombre}!` : "¡Hola!"} Seguro conocés a alguien que los necesita</div>
+        </td></tr>
+        <tr><td style="height:20px; line-height:20px; font-size:0;">&nbsp;</td></tr>
+        ${tarjetas}
+        <tr><td style="padding:0 20px 20px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1E3AA8; border-radius:18px;">
+            <tr><td align="center" style="padding:24px 20px 26px; ${fuente}">
+              <div style="font-size:16px; font-weight:600; color:#ffffff;">y ganá una comisión de</div>
+              <div style="font-size:52px; line-height:1.1; font-weight:900; color:#E7CFE0; margin:4px 0;">${total}</div>
+              <div style="font-size:14px; color:#D5D9F2;">por cada negocio que se suscribe con tu link</div>
+              <div style="margin-top:18px;"><a href="${PANEL_URL}/panel/productos" style="display:inline-block; background:#ffffff; color:#1E3AA8; text-decoration:none; font-weight:700; font-size:14.5px; padding:13px 28px; border-radius:999px;">Ir al panel de control</a></div>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td align="center" style="padding:0 20px 26px; ${fuente} font-size:12.5px; color:#9AA3B2;">
+          Cualquier duda, escribinos a <strong>hola@glob.ar</strong><br>glob.ar — programa de revendedores
+        </td></tr>
+      </table>
+    </div>`,
   };
 }
 
